@@ -1,0 +1,118 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: userId (auth.uid)
+// Fields:
+//   - uid: string (required)
+//   - fullName: string (required)
+//   - email: string (required)
+//   - skills: list of strings
+//   - domain: string
+//   - onboarded: bool
+//   - communities: list of strings
+//
+// Collection: messages
+// Document ID: auto-generated
+// Fields:
+//   - chatId: string (required) - 'general' or communityId
+//   - text: string
+//   - authorUid: string (required)
+//   - authorName: string
+//   - createdAt: timestamp (required)
+//   - mentions: list of strings
+//   - poll: map (question, options, votes: map)
+//   - attachments: list of maps
+//
+// Collection: diary
+// Document ID: auto-generated
+// Fields:
+//   - authorUid: string (required)
+//   - title: string (required)
+//   - content: string (required)
+//   - type: string ('code'|'text')
+//   - language: string
+//   - createdAt: timestamp
+//
+// Collection: notifications
+// Document ID: auto-generated
+// Fields:
+//   - userId: string (required)
+//   - senderId: string
+//   - read: bool
+//   - createdAt: timestamp
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.authorUid;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isCommunityMember(chatId) {
+      return isAuthenticated() && (chatId == 'general' || chatId in getUserData().communities);
+    }
+
+    function validString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) && request.resource.data.uid == userId;
+    }
+
+    match /messages/{messageId} {
+      allow read: if isAuthenticated(); // Non-members can read communities
+      allow create: if isAuthenticated() && 
+                    request.resource.data.authorUid == request.auth.uid &&
+                    isCommunityMember(request.resource.data.chatId);
+      allow update: if isAuthenticated() && (
+        // Only owner can edit/delete
+        (resource.data.authorUid == request.auth.uid) ||
+        // Anyone can vote in a poll if the message hasn't changed except for votes
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['poll', 'votes']) || 
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['poll']))
+      );
+      allow delete: if isDocOwner();
+    }
+
+    match /diary/{entryId} {
+      allow read, write: if isAuthenticated() && (
+        (request.auth.uid == (resource == null ? request.resource.data.authorUid : resource.data.authorUid))
+      );
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.userId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create: if isAuthenticated(); // System or users can create notifications
+      allow delete: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with skills and domain",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "domain": { "type": "string" },
+        "onboarded": { "type": "boolean" },
+        "photoURL": { "type": "string" },
+        "communities": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["uid", "fullName", "email", "onboarded"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Message in a chat or community",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorPhoto": { "type": "string" },
+        "createdAt": { "type": "timestamp" },
+        "chatId": { "type": "string" },
+        "attachments": { "type": "array", "items": { "type": "object" } },
+        "poll": { "type": "object" },
+        "replyTo": { "type": "string" },
+        "mentions": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["authorUid", "createdAt", "chatId"]
+    },
+    "Poll": {
+      "title": "Poll",
+      "description": "Poll embedded in a message",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "votes": { "type": "object" },
+        "createdBy": { "type": "string" }
+      }
+    },
+    "DiaryEntry": {
+      "title": "DiaryEntry",
+      "description": "Private knowledge entry",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "description": { "type": "string" },
+        "content": { "type": "string" },
+        "type": { "type": "string", "enum": ["code", "text"] },
+        "language": { "type": "string" },
+        "createdAt": { "type": "timestamp" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["title", "content", "type", "authorUid", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string" },
+        "messageId": { "type": "string" },
+        "chatId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "timestamp" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Global user profiles"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "All messages (general and communities)"
+    },
+    "/diary/{entryId}": {
+      "schema": "DiaryEntry",
+      "description": "Personal knowledge entries"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "Individual notifications"
+    }
+  }
+}

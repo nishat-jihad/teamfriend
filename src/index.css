@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Helvetica Neue", Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', Courier, monospace;
+}
+
+@layer base {
+  :root {
+    --bg: #ffffff;
+    --grid-color: #e0e0e0;
+    --ink: #1a1a1a;
+    --accent-orange: #ff5722;
+    --accent-blue: #2196f3;
+    --accent-green: #4caf50;
+    --accent-yellow: #ffeb3b;
+    --button-color: #e8e8e8;
+    --button-outline: #000000;
+  }
+
+  body {
+    background-color: var(--bg);
+    background-image: 
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--ink);
+    margin: 0;
+    padding: 0;
+  }
+
+  * {
+    border-radius: 0 !important;
+  }
+}
+
+@layer components {
+  /* General Button Styles */
+  .btn-sharp {
+    --button_radius: 0px;
+    --button_color: var(--button-color);
+    --button_outline_color: var(--button-outline);
+    font-size: 14px;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    background: var(--button_outline_color);
+    position: relative;
+    display: inline-block;
+  }
+
+  .btn-sharp-top {
+    display: block;
+    box-sizing: border-box;
+    border: 2px solid var(--button_outline_color);
+    padding: 0.6em 1.2em;
+    background: var(--button_color);
+    color: var(--button_outline_color);
+    transform: translateY(-0.15em);
+    transition: transform 0.1s ease;
+  }
+
+  .btn-sharp:hover .btn-sharp-top {
+    transform: translateY(-0.33em);
+  }
+
+  .btn-sharp:active .btn-sharp-top {
+    transform: translateY(0);
+  }
+
+  /* Poll Checkbox Styles */
+  .poll-container {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    font-size: 20px;
+    user-select: none;
+    width: 1.5em;
+    height: 1.5em;
+  }
+
+  .poll-container input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .poll-container .checkmark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 1.2em;
+    width: 1.2em;
+    background-color: #fdfcf0;
+    border: 3px solid var(--ink);
+    box-shadow: 3px 3px 0px var(--ink);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s;
+  }
+
+  .poll-container:hover .checkmark {
+    transform: scale(1.05) rotate(2deg);
+  }
+
+  .poll-container input:checked ~ .checkmark {
+    background-color: var(--accent-orange);
+    transform: scale(1.1) rotate(-2deg);
+  }
+
+  .poll-container .checkmark:after {
+    content: "";
+    position: absolute;
+    display: none;
+    left: 0.45em;
+    top: 0.15em;
+    width: 0.35em;
+    height: 0.8em;
+    border: solid #1a1a1a;
+    border-width: 0 4px 4px 0;
+    transform: rotate(45deg);
+  }
+
+  .poll-container input:checked ~ .checkmark:after {
+    display: block;
+    animation: splash 0.3s forwards;
+  }
+
+  .poll-container:active .checkmark {
+    transform: scale(0.9) translateY(4px);
+    box-shadow: 0px 0px 0px #1a1a1a;
+  }
+
+  @keyframes splash {
+    0% { transform: scale(0) rotate(40deg); opacity: 0; }
+    70% { transform: scale(1.2) rotate(40deg); }
+    100% { transform: scale(1) rotate(40deg); opacity: 1; }
+  }
+
+  /* Sharp Rectangles for Cards and Modals */
+  .card-sharp {
+    border: 2px solid var(--ink);
+    background: #ffffff;
+    box-shadow: 4px 4px 0px var(--ink);
+  }
+
+  .modal-sharp {
+    border: 4px solid var(--ink);
+    background: #ffffff;
+    box-shadow: 10px 10px 0px var(--ink);
+  }
+
+  .message-mention {
+    border-left: 8px solid var(--accent-orange) !important;
+  }
+
+  .poll-card {
+    background: var(--accent-yellow) !important;
+    border: 4px solid var(--ink) !important;
+    box-shadow: 6px 6px 0px var(--ink) !important;
+  }
+}
